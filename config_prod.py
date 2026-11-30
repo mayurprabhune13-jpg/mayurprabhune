@@ -7,7 +7,7 @@ class ProductionConfig(Config):
     TESTING = False
     
     # Use environment variable for secret key in production
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'change-this-in-production'
+    SECRET_KEY = os.environ.get('SECRET_KEY')
     
     # Database configuration for production
     # Let the base Config class handle DATABASE_URL transformation
@@ -24,12 +24,13 @@ class ProductionConfig(Config):
     SESSION_COOKIE_SECURE = True
     REMEMBER_COOKIE_SECURE = True
     SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = 'Lax'
     REMEMBER_COOKIE_HTTPONLY = True
     
     # Admin credentials from environment variables
-    ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
-    ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'admin@example.com')
-    ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'admin')
+    ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME')
+    ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL')
+    ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD')
     
     # Mail Configuration (if needed)
     MAIL_SERVER = os.environ.get('MAIL_SERVER')

@@ -10,15 +10,15 @@ from app.models import SiteSettings
 DEFAULTS = {
     'site_name': 'Mayur Prabhune',
     'brand_tagline': 'AI · LEARNING · ENABLEMENT',
-    'seo_title': 'AI, Learning & Sales Enablement',
-    'seo_description': 'Practical AI learning, workforce capability, and sales enablement with Mayur Prabhune.',
-    'homepage_eyebrow': 'AI / Learning / Enablement',
-    'homepage_headline': 'Building Human Potential in the Age of AI.',
-    'homepage_support': 'Generative AI · Learning Innovation · Retail & Sales Enablement',
-    'homepage_intro': 'I help people and teams connect new technology and learning with the work they do every day—from exploring AI to strengthening customer conversations.',
+    'seo_title': 'AI Trainer in India | AI Workshops & Sales Training | Mayur Prabhune',
+    'seo_description': 'Mayur Prabhune is an AI trainer based in Pune, offering practical AI workshops and workflow advisory for teams in India, including Mumbai and Indore, plus premium product sales training.',
+    'homepage_eyebrow': 'Mayur Prabhune · AI Trainer in India',
+    'homepage_headline': 'Practical AI training for teams across India.',
+    'homepage_support': 'Corporate AI workshops · Pune, Mumbai & Indore · Premium product sales training',
+    'homepage_intro': 'Explore AI awareness, generative AI workshops, workflow use-case discovery, and premium product sales training. Program scope and delivery format are discussed around your team’s needs.',
     'homepage_photo_url': '',
-    'featured_video_title': 'Featured talk on AI leadership',
-    'featured_video_description': 'Get a glimpse into the world of AI leadership with this featured talk.',
+    'featured_video_title': 'ChatGPT for Beginners: Boost Your Productivity in Everyday Life!',
+    'featured_video_description': 'A practical introduction to using ChatGPT to support everyday productivity.',
     'featured_video_url': 'https://www.youtube.com/watch?v=f_Px9x503N0',
 }
 

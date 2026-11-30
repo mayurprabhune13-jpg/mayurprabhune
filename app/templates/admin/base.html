@@ -92,9 +92,10 @@
                     <div class="flex items-center gap-4">
                         <div class="flex items-center gap-3">
                             <span class="font-medium">{{ current_user.username }}</span>
-                            <a href="{{ url_for('auth.logout') }}" class="text-sm text-gray-400 hover:text-white transition-colors">
-                                Logout
-                            </a>
+                            <form method="post" action="{{ url_for('auth.logout') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="text-sm text-gray-400 hover:text-white transition-colors">Logout</button>
+                            </form>
                         </div>
                     </div>
                 </div>

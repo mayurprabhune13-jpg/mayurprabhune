@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function() {
 const messageModal = document.getElementById('messageModal');
 
 function viewMessage(messageId) {
-    fetch(`/api/messages/${messageId}`)
+    fetch(`/admin/message/${messageId}`)
         .then(response => response.json())
         .then(message => {
             document.getElementById('modalName').textContent = message.name;
@@ -171,7 +171,7 @@ function viewMessage(messageId) {
             messageModal.classList.remove('hidden');
 
             if (message.status === 'unread') {
-                fetch(`/api/messages/${messageId}/mark-read`, {
+                fetch(`/admin/message/${messageId}/status/read`, {
                     method: 'POST',
                     headers: {
                         'X-CSRFToken': '{{ csrf_token() }}'
@@ -191,7 +191,7 @@ function closeMessageModal() {
 
 function archiveMessage(messageId) {
     if (confirm('Are you sure you want to archive this message?')) {
-        fetch(`/api/messages/${messageId}/archive`, {
+        fetch(`/admin/message/${messageId}/status/archived`, {
             method: 'POST',
             headers: {
                 'X-CSRFToken': '{{ csrf_token() }}'
@@ -209,8 +209,8 @@ function archiveMessage(messageId) {
 
 function deleteMessage(messageId) {
     if (confirm('Are you sure you want to delete this message? This action cannot be undone.')) {
-        fetch(`/api/messages/${messageId}`, {
-            method: 'DELETE',
+        fetch(`/admin/message/${messageId}/delete`, {
+            method: 'POST',
             headers: {
                 'X-CSRFToken': '{{ csrf_token() }}'
             }

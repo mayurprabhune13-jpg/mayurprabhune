@@ -225,7 +225,7 @@ def videos():
             db.session.add(video)
             db.session.commit()
             flash('Video added successfully', 'success')
-        except:
+        except Exception:
             db.session.rollback()
             flash('Error adding video', 'error')
             
@@ -233,6 +233,34 @@ def videos():
         
     videos = Video.query.order_by(Video.created_at.desc()).all()
     return render_template('admin/videos.html', videos=videos)
+
+@bp.route('/video/<int:id>', methods=['GET', 'POST'])
+def edit_video(id):
+    video = Video.query.get_or_404(id)
+    if request.method == 'GET':
+        return {
+            'id': video.id, 'title': video.title, 'video_url': video.video_url,
+            'thumbnail_url': video.thumbnail_url, 'category': video.category,
+            'description': video.description or '',
+        }
+    title = request.form.get('title', '').strip()
+    video_url = request.form.get('video_url', '').strip()
+    if not title or not video_url:
+        flash('Title and video URL are required.', 'error')
+        return redirect(url_for('admin.videos'))
+    video.title = title
+    video.slug = generate_slug(title)
+    video.video_url = video_url
+    video.thumbnail_url = request.form.get('thumbnail_url', '').strip() or None
+    video.category = request.form.get('category', video.category)
+    video.description = request.form.get('description', '').strip()
+    try:
+        db.session.commit()
+        flash('Video updated successfully.', 'success')
+    except Exception:
+        db.session.rollback()
+        flash('Could not update this video.', 'error')
+    return redirect(url_for('admin.videos'))
 
 @bp.route('/testimonials', methods=['GET', 'POST'])
 def testimonials():
@@ -249,7 +277,10 @@ def testimonials():
             flash('Author and content are required', 'error')
             return redirect(url_for('admin.testimonials'))
             
-        image_url = None
+        image_url = request.form.get('image_url', '').strip() or None
+        if image_url and urlsplit(image_url).scheme != 'https' and not image_url.startswith('/static/uploads/'):
+            flash('Use an HTTPS image URL or upload an image.', 'error')
+            return redirect(url_for('admin.testimonials'))
         if image and allowed_file(image.filename):
             filename = secure_filename(image.filename)
             image.save(os.path.join(Config.UPLOAD_FOLDER, filename))
@@ -269,7 +300,7 @@ def testimonials():
             db.session.add(testimonial)
             db.session.commit()
             flash('Testimonial added successfully', 'success')
-        except:
+        except Exception:
             db.session.rollback()
             flash('Error adding testimonial', 'error')
             
@@ -277,6 +308,41 @@ def testimonials():
         
     testimonials = Testimonial.query.order_by(Testimonial.created_at.desc()).all()
     return render_template('admin/testimonials.html', testimonials=testimonials)
+
+@bp.route('/testimonial/<int:id>', methods=['GET', 'POST'])
+def edit_testimonial(id):
+    testimonial = Testimonial.query.get_or_404(id)
+    if request.method == 'GET':
+        return {
+            'id': testimonial.id, 'name': testimonial.author, 'role': testimonial.role or '',
+            'image_url': testimonial.image_url or '', 'rating': testimonial.rating or 5,
+            'content': testimonial.content,
+        }
+    author = request.form.get('name', '').strip()
+    content = request.form.get('content', '').strip()
+    image_url = request.form.get('image_url', '').strip() or None
+    try:
+        rating = int(request.form.get('rating', testimonial.rating or 5))
+    except (TypeError, ValueError):
+        rating = 0
+    if not author or not content or rating < 1 or rating > 5:
+        flash('Enter a name, content, and a rating from 1 to 5.', 'error')
+        return redirect(url_for('admin.testimonials'))
+    if image_url and urlsplit(image_url).scheme != 'https' and not image_url.startswith('/static/uploads/'):
+        flash('Use an HTTPS image URL or upload an image.', 'error')
+        return redirect(url_for('admin.testimonials'))
+    testimonial.author = author
+    testimonial.role = request.form.get('role', '').strip()
+    testimonial.content = content
+    testimonial.rating = rating
+    testimonial.image_url = image_url
+    try:
+        db.session.commit()
+        flash('Testimonial updated successfully.', 'success')
+    except Exception:
+        db.session.rollback()
+        flash('Could not update this testimonial.', 'error')
+    return redirect(url_for('admin.testimonials'))
 
 @bp.route('/posts', methods=['GET', 'POST'])
 def posts():
@@ -315,7 +381,7 @@ def posts():
             db.session.add(post)
             db.session.commit()
             flash('Post added successfully', 'success')
-        except:
+        except Exception:
             db.session.rollback()
             flash('Error adding post', 'error')
             
@@ -366,7 +432,7 @@ def case_studies():
             db.session.add(case_study)
             db.session.commit()
             flash('Case study added successfully', 'success')
-        except:
+        except Exception:
             db.session.rollback()
             flash('Error adding case study', 'error')
             
@@ -427,7 +493,19 @@ def messages():
     messages = Contact.query.order_by(Contact.created_at.desc()).all()
     return render_template('admin/messages.html', messages=messages)
 
-@bp.route('/message/<int:id>/status/<status>')
+@bp.route('/message/<int:id>', methods=['GET'])
+def get_message(id):
+    message = Contact.query.get_or_404(id)
+    return {
+        'id': message.id,
+        'name': message.name,
+        'email': message.email,
+        'message': message.message,
+        'status': message.status,
+        'created_at': message.created_at.isoformat(),
+    }
+
+@bp.route('/message/<int:id>/status/<status>', methods=['POST'])
 def update_message_status(id, status):
     """Update message status"""
     message = Contact.query.get_or_404(id)
@@ -441,7 +519,7 @@ def update_message_status(id, status):
     db.session.commit()
     return redirect(url_for('admin.messages'))
 
-@bp.route('/message/<int:id>/toggle-response')
+@bp.route('/message/<int:id>/toggle-response', methods=['POST'])
 def toggle_message_response(id):
     """Toggle message responded status"""
     message = Contact.query.get_or_404(id)
@@ -450,6 +528,10 @@ def toggle_message_response(id):
     db.session.commit()
     return redirect(url_for('admin.messages'))
 
+@bp.route('/message/<int:id>/delete', methods=['POST'])
+def delete_message(id):
+    return delete_resource(Contact, id, 'admin.messages')
+
 def delete_resource(model, id, redirect_endpoint):
     """Generic delete function for any resource"""
     resource = model.query.get_or_404(id)
@@ -457,37 +539,38 @@ def delete_resource(model, id, redirect_endpoint):
         db.session.delete(resource)
         db.session.commit()
         flash(f'{model.__name__} deleted successfully', 'success')
-    except:
+    except Exception:
         db.session.rollback()
         flash(f'Error deleting {model.__name__}', 'error')
     return redirect(url_for(redirect_endpoint))
 
-@bp.route('/video/<int:id>/delete')
+@bp.route('/video/<int:id>/delete', methods=['POST'])
 def delete_video(id):
     """Delete a video"""
     return delete_resource(Video, id, 'admin.videos')
 
-@bp.route('/testimonial/<int:id>/delete')
+@bp.route('/testimonial/<int:id>/delete', methods=['POST'])
 def delete_testimonial(id):
     """Delete a testimonial"""
     return delete_resource(Testimonial, id, 'admin.testimonials')
 
-@bp.route('/post/<int:id>/delete')
+@bp.route('/post/<int:id>/delete', methods=['POST'])
 def delete_post(id):
     """Delete a blog post"""
     return delete_resource(Post, id, 'admin.posts')
 
-@bp.route('/case-study/<int:id>/delete')
+@bp.route('/case-study/<int:id>/delete', methods=['POST'])
 def delete_case_study(id):
     """Delete a case study"""
     return delete_resource(CaseStudy, id, 'admin.case_studies')
 
-@bp.route('/client-logo/<int:id>/delete')
+@bp.route('/client-logo/<int:id>/delete', methods=['POST'])
 def delete_client_logo(id):
     """Delete a client logo"""
     return delete_resource(ClientLogo, id, 'admin.client_logos')
 
-@bp.route('/client-logo/<int:id>/toggle-status')
+
+@bp.route('/client-logo/<int:id>/toggle-status', methods=['POST'])
 def toggle_client_logo_status(id):
     """Toggle client logo status between active and inactive"""
     logo = ClientLogo.query.get_or_404(id)

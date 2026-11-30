@@ -126,17 +126,8 @@
                         <td class="py-3 px-4 text-gray-400">{{ logo.created_at.strftime('%Y-%m-%d') }}</td>
                         <td class="py-3 px-4">
                             <div class="flex space-x-2">
-                                <a href="{{ url_for('admin.toggle_client_logo_status', id=logo.id) }}"
-                                   class="text-yellow-400 hover:text-yellow-300 text-sm"
-                                   title="Toggle Status">
-                                    {% if logo.status == 'active' %}Hide{% else %}Show{% endif %}
-                                </a>
-                                <a href="{{ url_for('admin.delete_client_logo', id=logo.id) }}"
-                                   class="text-red-400 hover:text-red-300 text-sm"
-                                   onclick="return confirm('Are you sure you want to delete this client logo?')"
-                                   title="Delete">
-                                    Delete
-                                </a>
+                                <form method="post" action="{{ url_for('admin.toggle_client_logo_status', id=logo.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="text-yellow-400 hover:text-yellow-300 text-sm" title="Toggle Status">{% if logo.status == 'active' %}Hide{% else %}Show{% endif %}</button></form>
+                                <form method="post" action="{{ url_for('admin.delete_client_logo', id=logo.id) }}" onsubmit="return confirm('Are you sure you want to delete this client logo?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="text-red-400 hover:text-red-300 text-sm" title="Delete">Delete</button></form>
                             </div>
                         </td>
                     </tr>
