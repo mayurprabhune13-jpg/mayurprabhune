@@ -1,15 +1,35 @@
 {% extends "base.html" %}
 
-{% block title %}Premium Product Sales Trainer in Pune{% endblock %}
-{% block meta_description %}Sales training for teams selling premium products. Practice customer discovery, product conversations, recommendations, and objection handling with Mayur Prabhune in Pune, India.{% endblock %}
+{% block title %}Premium Product Sales Training in India | Mayur Prabhune{% endblock %}
+{% block meta_description %}Premium product sales training for teams in Pune, Mumbai, Indore, and across India. Practice customer discovery, product value conversations, recommendations, and objection handling with Mayur Prabhune.{% endblock %}
+
+{% block structured_data %}
+{{ super() }}
+<script type="application/ld+json">{{ {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": "https://mayurprabhune.in/premium-product-sales-training#service",
+    "name": "Premium Product Sales Training",
+    "serviceType": "Premium product sales training",
+    "description": "Practice customer discovery, product value conversations, recommendations, and objection handling for teams selling premium products.",
+    "provider": {"@id": "https://mayurprabhune.in/#person"},
+    "areaServed": [
+        {"@type": "Country", "name": "India"},
+        {"@type": "City", "name": "Pune"},
+        {"@type": "City", "name": "Mumbai"},
+        {"@type": "City", "name": "Indore"}
+    ],
+    "url": "https://mayurprabhune.in/premium-product-sales-training"
+}|tojson }}</script>
+{% endblock %}
 
 {% block content %}
 <div class="experience-page">
     <header class="experience-page__hero">
         <div>
-            <span class="eyebrow">Sales learning · Pune, India</span>
-            <h1>Help customers see the value that fits them.</h1>
-            <p>Practical learning for teams selling premium products—built around customer needs, product conversations, and confident recommendations.</p>
+            <span class="eyebrow">Sales learning · Pune, Mumbai, Indore &amp; India</span>
+            <h1>Premium product sales training for teams across India.</h1>
+            <p>Mayur Prabhune is based in Pune. Teams in Mumbai, Indore, and other Indian cities can enquire about practical training built around customer needs, product conversations, and confident recommendations.</p>
             <div class="hero__actions"><a class="button" data-magnetic href="{{ url_for('main.contact', topic='premium-product-sales-training') }}">Discuss sales training <span aria-hidden="true">↗</span></a><a class="button button--secondary" href="{{ url_for('main.services') }}">Explore AI training <span aria-hidden="true">→</span></a></div>
         </div>
         <div class="experience-page__visual" role="img" aria-label="Abstract product form surrounded by customer conversation paths">
@@ -21,6 +41,13 @@
             </svg>
         </div>
     </header>
+
+    <section class="experience-page__section" aria-labelledby="premium-training-area-title">
+        <span class="eyebrow">Program area</span>
+        <h2 id="premium-training-area-title">Discuss a program for your team’s location.</h2>
+        <p class="section-copy">Share your city, audience, products, and learning goals. Training scope, format, and logistics are confirmed before a program is planned.</p>
+        <div class="skill-list" aria-label="Enquiry locations"><span class="skill-chip">Pune</span><span class="skill-chip">Mumbai</span><span class="skill-chip">Indore</span><span class="skill-chip">Across India</span></div>
+    </section>
 
     <section class="experience-page__section">
         <span class="eyebrow">The conversation</span>

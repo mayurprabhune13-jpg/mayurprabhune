@@ -9,7 +9,7 @@
     <div class="bg-gray-800 rounded-lg p-6">
         <h3 class="text-lg font-semibold mb-4">Add New Video</h3>
         <form action="{{ url_for('admin.videos') }}" method="POST" class="space-y-4">
-            {{ form.csrf_token }}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label for="title" class="block text-sm font-medium text-gray-400">Title</label>
@@ -126,7 +126,7 @@
         <h3 class="text-lg font-semibold mb-4">Edit Video</h3>
         <form id="editForm" method="POST" class="space-y-4">
             <input type="hidden" name="_method" value="PUT">
-            {{ form.csrf_token }}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label for="editTitle" class="block text-sm font-medium text-gray-400">Title</label>
@@ -140,7 +140,7 @@
                 </div>
                 <div>
                     <label for="editThumbnailUrl" class="block text-sm font-medium text-gray-400">Thumbnail URL</label>
-                    <input type="url" name="thumbnail_url" id="editThumbnailUrl" required
+                    <input type="url" name="thumbnail_url" id="editThumbnailUrl"
                            class="mt-1 block w-full rounded-md bg-gray-700 border-gray-600 text-white focus:border-[var(--primary-cyan)] focus:ring-[var(--primary-cyan)]">
                 </div>
                 <div>
@@ -204,7 +204,7 @@
 
     function editVideo(videoId) {
         // Fetch video data and populate form
-        fetch(`/api/videos/${videoId}`)
+        fetch(`/admin/video/${videoId}`)
             .then(response => response.json())
             .then(video => {
                 document.getElementById('editTitle').value = video.title;
@@ -212,7 +212,7 @@
                 document.getElementById('editThumbnailUrl').value = video.thumbnail_url;
                 document.getElementById('editCategory').value = video.category;
                 document.getElementById('editDescription').value = video.description;
-                editForm.action = `/admin/videos/${videoId}`;
+                editForm.action = `/admin/video/${videoId}`;
                 editModal.classList.remove('hidden');
             });
     }
@@ -223,8 +223,8 @@
 
     function deleteVideo(videoId) {
         if (confirm('Are you sure you want to delete this video?')) {
-            fetch(`/admin/videos/${videoId}`, {
-                method: 'DELETE',
+            fetch(`/admin/video/${videoId}/delete`, {
+                method: 'POST',
                 headers: {
                     'X-CSRFToken': '{{ csrf_token() }}'
                 }

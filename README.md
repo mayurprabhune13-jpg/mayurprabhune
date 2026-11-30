@@ -2,7 +2,7 @@
 
 ## Current Status
 
-The website is hosted on Railway at [mayurprabhune.in](https://mayurprabhune.in). Railway is connected to this GitHub repository and automatically deploys changes pushed to the `main` branch. Review changes on a separate branch before merging to `main`.
+The website is hosted on Railway at [mayurprabhune.in](https://mayurprabhune.in). Railway deployments for this project are manually initiated; pushing to GitHub does not itself publish changes. Review code on a feature branch, then deploy through Railway when ready.
 
 ---
 
@@ -11,7 +11,7 @@ The website is hosted on Railway at [mayurprabhune.in](https://mayurprabhune.in)
 - **Responsive Design**: Modern, mobile-friendly interface built with TailwindCSS
 - **Admin Dashboard**: Full CRUD operations for managing content
 - **Content Management**: Blog posts, videos, testimonials, case studies, and contact messages
-- **RESTful API**: JSON API endpoints for frontend integration
+- **Admin content management**: authenticated Flask routes for private publishing workflows
 - **User Authentication**: Secure admin login with Flask-Login
 - **Email Integration**: Contact form with Titan Email service
 - **File Uploads**: Support for image and video uploads
@@ -23,7 +23,7 @@ The website is hosted on Railway at [mayurprabhune.in](https://mayurprabhune.in)
 
 ### Current deployment: Railway
 
-Pushes to the connected `main` branch trigger a Railway deployment. Work on a feature branch and review the change before merging to `main`.
+Railway is connected to this repository, but production deployments are manually initiated. A GitHub push or merge does not confirm that production has updated.
 
 To work locally:
 ```bash
@@ -58,7 +58,7 @@ python run.py
 - **Email**: Flask-Mail with Titan Email SMTP
 - **Authentication**: Flask-Login, secure session management
 - **File Handling**: Werkzeug, Pillow for uploads
-- **API**: RESTful JSON endpoints
+- **Public content**: server-rendered pages, sitemap, and robots.txt
 - **Deployment**: Railway (configured), WSGI compatible
 
 ## Project Status & Documentation
@@ -145,7 +145,7 @@ python run.py
 
 ## Admin Access
 
-Access the admin dashboard at `/admin/login`. Admin credentials are configured privately in the deployment environment; this repository does not provide or document default production credentials.
+Access the admin dashboard at `/auth/login`. Admin credentials are configured privately in the deployment environment; this repository does not provide or document default production credentials.
 
 ### Admin Features
 - Manage blog posts with rich text editor
@@ -157,29 +157,12 @@ Access the admin dashboard at `/admin/login`. Admin credentials are configured p
 
 ## API Endpoints
 
-The application provides RESTful API endpoints at `/api/`:
-
-### Blog Posts
-- `GET /api/posts` - List all published posts
-- `GET /api/posts/<slug>` - Get specific post
-- `GET /api/posts?status=draft` - Filter by status
-
-### Videos
-- `GET /api/videos` - List all videos
-- `GET /api/videos/<id>` - Get specific video
-
-### Testimonials
-- `GET /api/testimonials` - List all testimonials
-- `POST /api/testimonials` - Create new testimonial (authenticated)
-
-### Case Studies
-- `GET /api/case-studies` - List all case studies
-- `GET /api/case-studies/<slug>` - Get specific case study
+There is no public `/api/` service enabled in the current application. Content is served through public HTML pages; admin actions are protected by login and CSRF validation. Do not rely on the legacy endpoint list from earlier versions of this README.
 
 ## Production Deployment
 
 ### Railway
-The live site is deployed on Railway with its custom domain and PostgreSQL service. GitHub pushes to `main` trigger automatic deployments.
+The live site is deployed on Railway with its custom domain and PostgreSQL service. Railway deployments are manually initiated, as confirmed for this project; a GitHub push alone should not be treated as a production deploy.
 
 ### Alternative Platforms
 
@@ -248,10 +231,15 @@ mayur-prabhune/
 
 1. Create a feature branch for changes.
 2. Review the change and open a pull request.
-3. Merge approved changes into `main` to trigger Railway deployment.
-4. Check the Railway deployment status and confirm the site is responding.
+3. Merge approved changes into `main` when ready.
+4. Manually start a Railway deployment for the web service.
+5. Check the Railway deployment status and verify the live site after it completes.
 
 Keep production secrets in Railway's environment settings. Do not commit secret values to GitHub.
+
+### Social feed refresh
+
+The one-shot `flask --app wsgi:app sync-social-posts` command fetches public posts for any configured provider and exits. To automate refreshes, configure a separate Railway Cron service to run that command on a schedule and provide it the same database and social-provider variables used by the web service. Railway cron schedules use UTC. The command reports unconfigured providers and API failures in the service logs. Without provider credentials and a scheduled run, the public homepage uses its curated/empty-state fallback; it does not fetch social posts on each page load.
 
 ## Important Environment Variables
 
@@ -300,6 +288,6 @@ For support and questions:
 
 ---
 
-**Last Updated**: October 20, 2026
-**Status**: Live on Railway; production deploys follow pushes to `main`
+**Last Updated**: November 4, 2026
+**Status**: Live on Railway; code changes require a manual production deployment
 **Quick Start**: See [FINAL_DEPLOYMENT_RECOMMENDATIONS.md](FINAL_DEPLOYMENT_RECOMMENDATIONS.md)
