@@ -9,11 +9,11 @@
     <div class="bg-gray-800 rounded-lg p-6">
         <h3 class="text-lg font-semibold mb-4">Add New Testimonial</h3>
         <form action="{{ url_for('admin.testimonials') }}" method="POST" class="space-y-4">
-            {{ form.csrf_token }}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label for="name" class="block text-sm font-medium text-gray-400">Name</label>
-                    <input type="text" name="name" id="name" required
+                    <label for="author" class="block text-sm font-medium text-gray-400">Name</label>
+                    <input type="text" name="author" id="author" required
                            class="mt-1 block w-full rounded-md bg-gray-700 border-gray-600 text-white focus:border-[var(--primary-cyan)] focus:ring-[var(--primary-cyan)]">
                 </div>
                 <div>
@@ -23,7 +23,7 @@
                 </div>
                 <div>
                     <label for="image_url" class="block text-sm font-medium text-gray-400">Profile Image URL</label>
-                    <input type="url" name="image_url" id="image_url" required
+                    <input type="url" name="image_url" id="image_url"
                            class="mt-1 block w-full rounded-md bg-gray-700 border-gray-600 text-white focus:border-[var(--primary-cyan)] focus:ring-[var(--primary-cyan)]">
                 </div>
                 <div>
@@ -73,7 +73,7 @@
                         <img src="{{ testimonial.image_url }}" alt="" 
                              class="h-12 w-12 rounded-full object-cover">
                         <div>
-                            <h4 class="text-sm font-semibold">{{ testimonial.name }}</h4>
+                        <h4 class="text-sm font-semibold">{{ testimonial.author }}</h4>
                             <p class="text-sm text-gray-400">{{ testimonial.role }}</p>
                         </div>
                     </div>
@@ -104,7 +104,7 @@
         <h3 class="text-lg font-semibold mb-4">Edit Testimonial</h3>
         <form id="editForm" method="POST" class="space-y-4">
             <input type="hidden" name="_method" value="PUT">
-            {{ form.csrf_token }}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label for="editName" class="block text-sm font-medium text-gray-400">Name</label>
@@ -182,7 +182,7 @@ const editModal = document.getElementById('editModal');
 const editForm = document.getElementById('editForm');
 
 function editTestimonial(testimonialId) {
-    fetch(`/api/testimonials/${testimonialId}`)
+        fetch(`/admin/testimonial/${testimonialId}`)
         .then(response => response.json())
         .then(testimonial => {
             document.getElementById('editName').value = testimonial.name;
@@ -190,7 +190,7 @@ function editTestimonial(testimonialId) {
             document.getElementById('editImageUrl').value = testimonial.image_url;
             document.getElementById('editRating').value = testimonial.rating;
             document.getElementById('editContent').value = testimonial.content;
-            editForm.action = `/admin/testimonials/${testimonialId}`;
+            editForm.action = `/admin/testimonial/${testimonialId}`;
             editModal.classList.remove('hidden');
         });
 }
@@ -201,8 +201,8 @@ function closeEditModal() {
 
 function deleteTestimonial(testimonialId) {
     if (confirm('Are you sure you want to delete this testimonial? This action cannot be undone.')) {
-        fetch(`/admin/testimonials/${testimonialId}`, {
-            method: 'DELETE',
+        fetch(`/admin/testimonial/${testimonialId}/delete`, {
+            method: 'POST',
             headers: {
                 'X-CSRFToken': '{{ csrf_token() }}'
             }

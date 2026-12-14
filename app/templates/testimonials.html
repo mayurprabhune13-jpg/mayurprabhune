@@ -2,6 +2,7 @@
 
 {% block title %}Testimonials{% endblock %}
 {% block meta_description %}Approved feedback from people who have worked with Mayur Prabhune on learning, AI, and team enablement.{% endblock %}
+{% block robots %}{% if not testimonials %}<meta name="robots" content="noindex,follow">{% endif %}{% endblock %}
 
 {% block content %}
 <div class="experience-page">

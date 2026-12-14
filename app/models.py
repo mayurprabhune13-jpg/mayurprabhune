@@ -16,7 +16,9 @@ class User(UserMixin, db.Model):
     posts = db.relationship('Post', backref='author', lazy='dynamic')
     
     def set_password(self, password):
-        self.password_hash = generate_password_hash(password)
+        # Keep hashes within the existing VARCHAR(128) production column.
+        # Werkzeug's current default (scrypt) exceeds that column length.
+        self.password_hash = generate_password_hash(password, method='pbkdf2:sha256')
         
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
@@ -121,15 +123,15 @@ class SiteSettings(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     site_name = db.Column(db.String(120), nullable=False, default='Mayur Prabhune')
     brand_tagline = db.Column(db.String(180), nullable=False, default='AI · LEARNING · ENABLEMENT')
-    seo_title = db.Column(db.String(180), nullable=False, default='AI, Learning & Sales Enablement')
-    seo_description = db.Column(db.String(320), nullable=False, default='Practical AI learning, workforce capability, and sales enablement with Mayur Prabhune.')
+    seo_title = db.Column(db.String(180), nullable=False, default='AI Trainer & Premium Product Sales Trainer')
+    seo_description = db.Column(db.String(320), nullable=False, default='Practical AI training and premium product sales training for teams in Pune, India. Build everyday AI capability and stronger customer conversations with Mayur Prabhune.')
     homepage_eyebrow = db.Column(db.String(180), nullable=False, default='AI / Learning / Enablement')
     homepage_headline = db.Column(db.String(220), nullable=False, default='Building Human Potential in the Age of AI.')
     homepage_support = db.Column(db.String(240), nullable=False, default='Generative AI · Learning Innovation · Retail & Sales Enablement')
     homepage_intro = db.Column(db.Text, nullable=False, default='I help people and teams connect new technology and learning with the work they do every day—from exploring AI to strengthening customer conversations.')
     homepage_photo_url = db.Column(db.String(500))
-    featured_video_title = db.Column(db.String(200), nullable=False, default='Featured talk on AI leadership')
-    featured_video_description = db.Column(db.String(500), nullable=False, default='Get a glimpse into the world of AI leadership with this featured talk.')
+    featured_video_title = db.Column(db.String(200), nullable=False, default='ChatGPT for Beginners: Boost Your Productivity in Everyday Life!')
+    featured_video_description = db.Column(db.String(500), nullable=False, default='A practical introduction to using ChatGPT to support everyday productivity.')
     featured_video_url = db.Column(db.String(500), nullable=False, default='https://www.youtube.com/watch?v=f_Px9x503N0')
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 

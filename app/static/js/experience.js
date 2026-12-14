@@ -120,13 +120,14 @@
 
     document.querySelectorAll("[data-tilt]").forEach((card) => {
       let frame = 0;
+      const tiltIntensity = Number.parseFloat(card.dataset.tiltIntensity) || 2.2;
       card.addEventListener("pointermove", (event) => {
         const rect = card.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width - .5;
         const y = (event.clientY - rect.top) / rect.height - .5;
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(() => {
-          card.style.transform = `perspective(900px) rotateX(${y * -2.2}deg) rotateY(${x * 2.2}deg) translateY(-3px)`;
+          card.style.transform = `perspective(900px) rotateX(${y * -tiltIntensity}deg) rotateY(${x * tiltIntensity}deg) translateY(-3px)`;
         });
       });
       card.addEventListener("pointerleave", () => {

@@ -14,7 +14,7 @@
 
     <div class="insight-list page-list page-list--insights">
         {% for post in linkedin_posts %}
-        <article class="insight-row"><div>{% if post.published_at %}<span class="insight-row__meta">LinkedIn · {{ post.published_at|datetime }}</span>{% else %}<span class="insight-row__meta">LinkedIn · Field note</span>{% endif %}<h2>{{ post.title }}</h2>{% if post.excerpt %}<p>{{ post.excerpt|truncate(200) }}</p>{% endif %}</div><a class="text-link" href="{{ post.url }}" target="_blank" rel="noopener noreferrer">Read on LinkedIn <span aria-hidden="true">↗</span></a></article>
+        <article class="insight-row"><div>{% if post.external_id.startswith('manual:') %}<span class="insight-row__meta">LinkedIn · Curated highlight</span>{% elif post.published_at %}<span class="insight-row__meta">LinkedIn · {{ post.published_at|datetime }}</span>{% else %}<span class="insight-row__meta">LinkedIn · Field note</span>{% endif %}<h2>{{ post.title }}</h2>{% if post.excerpt %}<p>{{ post.excerpt|truncate(200) }}</p>{% endif %}</div><a class="text-link" href="{{ post.url }}" target="_blank" rel="noopener noreferrer">Read on LinkedIn <span aria-hidden="true">↗</span></a></article>
         {% endfor %}
         {% for post in posts.items %}
         <article class="insight-row"><div><span class="insight-row__meta">{{ post.category or 'Article' }}{% if post.published_at %} · {{ post.published_at|datetime }}{% endif %}</span><h2>{{ post.title }}</h2>{% if post.excerpt %}<p>{{ post.excerpt|truncate(220) }}</p>{% endif %}</div><a class="text-link" href="{{ url_for('main.post_detail', slug=post.slug) }}">Read article <span aria-hidden="true">→</span></a></article>

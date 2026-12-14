@@ -2,6 +2,7 @@
 
 {% block title %}Projects & Case Studies{% endblock %}
 {% block meta_description %}Explore published projects and case studies related to AI learning, workforce development, and sales enablement with Mayur Prabhune.{% endblock %}
+{% block robots %}{% if not case_studies or not case_studies.items %}<meta name="robots" content="noindex,follow">{% endif %}{% endblock %}
 
 {% block content %}
 <div class="experience-page">

@@ -366,7 +366,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .mobile-nav a:hover, .mobile-nav a[aria-current="page"], .mobile-nav a[aria-current="location"] { background: var(--surface); color: var(--cyan); }
   .hero { min-height: unset; grid-template-columns: 1fr; gap: 0; padding: 61px 0 60px; }
   .hero__title { max-width: 620px; font-size: clamp(53px, 12vw, 78px); }
-  .hero__support { font-size: 9px; }
+  .hero__support { font-size: 10px; }
   .hero-art { min-height: 380px; margin: -6px -4px 0; }
   .neural-orb { width: min(76vw, 310px); }
   .hero-portrait { width: clamp(190px, 53vw, 258px); }
@@ -417,7 +417,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .hero-art { min-height: 330px; }
   .orbit-label { min-width: 115px; padding: 9px 10px; font-size: 8px; }
   .orbit-label strong { font-size: 7px; }
-  .expertise-tab { font-size: 8px; }
+  .expertise-tab { font-size: 10px; }
+  .orbit-label strong { font-size: 8px; }
   .social-posts { grid-template-columns: 1fr; }
   .instagram-items { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
@@ -529,4 +530,28 @@ main.site-main .container,
   .orbit-label { min-width: 108px; max-width: 132px; padding: 9px; font-size: 8px; }
   .orbit-label--two { right: 0; }
   .hero-art__caption { max-width: 140px; text-align: right; }
+}
+
+/* The homepage scene uses layered CSS 3D instead of a heavyweight canvas.
+   Independent ring speeds add depth while the existing JS supplies a small
+   pointer tilt on fine-pointer devices. */
+.neural-orb__ring { animation: orbit-spin 38s linear infinite; }
+.neural-orb__ring--two { animation-duration: 52s; animation-direction: reverse; }
+.neural-orb__ring--three { animation-duration: 68s; }
+.site-body.is-hidden .hero-art__glow,
+.site-body.is-hidden .neural-orb__ring { animation-play-state: paused; }
+@keyframes orbit-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+@media (hover: hover) and (pointer: fine) {
+  .hero-art[data-tilt] { transform-style: preserve-3d; transition: transform .42s cubic-bezier(.2,.7,.2,1); }
+}
+
+.site-linkedin-highlight { padding: 18px 0 28px; }
+.site-linkedin-highlight__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(18px, 3vw, 28px); border: 1px solid rgba(115, 231, 255, .28); border-radius: 16px; background: radial-gradient(ellipse at 0 0, rgba(115, 231, 255, .12), transparent 55%), linear-gradient(125deg, rgba(32, 43, 73, .94), rgba(27, 31, 59, .94)); box-shadow: 0 18px 46px rgba(4, 8, 22, .18); }
+.site-linkedin-highlight__copy { min-width: 0; }
+.site-linkedin-highlight__copy .eyebrow { color: var(--cyan); }
+.site-linkedin-highlight__copy h2 { margin: 9px 0 5px; color: var(--text); font-size: clamp(20px, 2.5vw, 29px); font-weight: 550; letter-spacing: -.045em; line-height: 1.2; }
+.site-linkedin-highlight__copy p { max-width: 70ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+@media (max-width: 767px) {
+  .site-linkedin-highlight__inner { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .site-linkedin-highlight__inner .button { width: 100%; justify-content: center; }
 }

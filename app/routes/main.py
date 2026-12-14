@@ -13,8 +13,8 @@ bp = Blueprint('main', __name__)
 FEATURED_VIDEO = {
     'embed_url': 'https://www.youtube-nocookie.com/embed/f_Px9x503N0?rel=0',
     'watch_url': 'https://www.youtube.com/watch?v=f_Px9x503N0',
-    'title': 'Featured talk on AI leadership',
-    'description': 'Get a glimpse into the world of AI leadership with this featured talk.'
+    'title': 'ChatGPT for Beginners: Boost Your Productivity in Everyday Life!',
+    'description': 'A practical introduction to using ChatGPT to support everyday productivity.'
 }
 
 
@@ -29,6 +29,16 @@ def get_recent_social_posts(platform=None, limit=3):
         db.session.rollback()
         current_app.logger.warning('Could not load cached social feed (%s).', type(error).__name__)
         return []
+
+
+@bp.app_context_processor
+def inject_sitewide_linkedin_highlight():
+    """Expose the latest visible LinkedIn post on public pages without a feed."""
+    if request.endpoint in ('main.index', 'main.blog', 'main.post_detail'):
+        return {'site_linkedin_highlight': []}
+    if request.endpoint and request.endpoint.startswith('admin.'):
+        return {'site_linkedin_highlight': []}
+    return {'site_linkedin_highlight': get_recent_social_posts('linkedin', 1)}
 
 @bp.app_template_filter('media_url')
 def media_url(value):
@@ -237,7 +247,18 @@ Message:
 def robots_txt():
     site_url = (current_app.config.get('SITE_URL') or 'https://mayurprabhune.in').rstrip('/')
     sitemap_url = f"{site_url}{url_for('main.sitemap_xml')}"
-    return Response(f"User-agent: *\nAllow: /\nSitemap: {sitemap_url}\n", mimetype='text/plain')
+    robots = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /admin/\n"
+        "Disallow: /auth/\n\n"
+        "User-agent: OAI-SearchBot\n"
+        "Allow: /\n"
+        "Disallow: /admin/\n"
+        "Disallow: /auth/\n\n"
+        f"Sitemap: {sitemap_url}\n"
+    )
+    return Response(robots, mimetype='text/plain')
 
 @bp.route('/sitemap.xml')
 def sitemap_xml():
@@ -245,11 +266,15 @@ def sitemap_xml():
     static_endpoints = [
         'main.index', 'main.about', 'main.services',
         'main.premium_product_sales_training', 'main.contact',
-        'main.videos', 'main.testimonials', 'main.blog', 'main.success_stories'
+        'main.videos', 'main.blog'
     ]
     urls = [{'loc': f"{site_url}{url_for(endpoint)}", 'lastmod': None} for endpoint in static_endpoints]
 
     try:
+        if Testimonial.query.filter_by(status='approved').first():
+            urls.append({'loc': f"{site_url}{url_for('main.testimonials')}", 'lastmod': None})
+        if CaseStudy.query.filter_by(status='published').first():
+            urls.append({'loc': f"{site_url}{url_for('main.success_stories')}", 'lastmod': None})
         for post in Post.query.filter_by(status='published').all():
             urls.append({'loc': f"{site_url}{url_for('main.post_detail', slug=post.slug)}", 'lastmod': post.updated_at})
         for video in Video.query.filter_by(status='published').all():

@@ -24,6 +24,9 @@ def create_app(config_class=Config):
     """Create and configure the Flask application"""
     app = Flask(__name__)
     app.config.from_object(config_class)
+    if not app.config.get('TESTING') and not app.config.get('DEBUG'):
+        if not app.config.get('SECRET_KEY') or app.config.get('SECRET_KEY') in {'dev-key-please-change-in-production', 'change-this-in-production'}:
+            raise RuntimeError('SECRET_KEY must be set to a strong value outside development.')
     
     logger.info("Starting minimal Flask application...")
     
@@ -87,35 +90,38 @@ def create_app(config_class=Config):
         from app.site_settings import get_site_settings
         return {'site_settings': get_site_settings()}
     
-    # Register blueprints - import them inside app context
-    with app.app_context():
-        try:
-            from app.routes.main import bp as main_bp
-            app.register_blueprint(main_bp)
-            logger.info("Registered main blueprint")
-        except Exception as e:
-            logger.warning(f"Could not register main blueprint: {e}")
-        
-        try:
-            from app.routes.auth import bp as auth_bp
-            app.register_blueprint(auth_bp, url_prefix='/auth')
-            logger.info("Registered auth blueprint")
-        except Exception as e:
-            logger.warning(f"Could not register auth blueprint: {e}")
-        
-        try:
-            from app.routes.blog import bp as blog_bp
-            app.register_blueprint(blog_bp, url_prefix='/blog')
-            logger.info("Registered blog blueprint")
-        except Exception as e:
-            logger.warning(f"Could not register blog blueprint: {e}")
-        
-        try:
-            from app.routes.admin import bp as admin_bp
-            app.register_blueprint(admin_bp, url_prefix='/admin')
-            logger.info("Registered admin blueprint")
-        except Exception as e:
-            logger.warning(f"Could not register admin blueprint: {e}")
+    # Core routes are required. Fail startup if one cannot be imported.
+    from app.routes.main import bp as main_bp
+    from app.routes.auth import bp as auth_bp
+    from app.routes.admin import bp as admin_bp
+    app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp, url_prefix='/auth')
+    app.register_blueprint(admin_bp, url_prefix='/admin')
+
+    @app.cli.command('sync-social-posts')
+    def sync_social_posts_command():
+        """Fetch configured public LinkedIn and Instagram posts once."""
+        import click
+        from app.social_sync import sync_social_posts
+
+        result = sync_social_posts()
+        click.echo(f"Synced providers: {result['configured']}; saved: {result['saved']}; failed: {result['failures']}")
+        if not result['configured']:
+            raise click.ClickException(
+                'No social provider is configured. Set LinkedIn and/or Instagram access tokens for this service.'
+            )
+        if result['failures']:
+            raise click.ClickException('One or more social provider syncs failed; check service logs for details.')
+
+    @app.after_request
+    def add_security_headers(response):
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+        response.headers.setdefault('X-Frame-Options', 'DENY')
+        response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+        if not app.debug and os.environ.get('RAILWAY_ENVIRONMENT'):
+            response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+        return response
     
     logger.info("Application initialized successfully")
     return app

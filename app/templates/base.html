@@ -6,19 +6,21 @@
     <meta name="theme-color" content="#101426">
     {% set seo_title = self.title()|striptags|trim %}
     {% set seo_description = self.meta_description()|striptags|trim %}
-    <title>{% block title %}{{ site_settings.seo_title }}{% endblock %} | {{ site_settings.site_name }}</title>
+    {% set full_title = seo_title if site_settings.site_name|lower in seo_title|lower else seo_title ~ ' | ' ~ site_settings.site_name %}
+    <title>{% block title %}{{ site_settings.seo_title }}{% endblock %}{% if site_settings.site_name|lower not in seo_title|lower %} | {{ site_settings.site_name }}{% endif %}</title>
     <meta name="description" content="{% block meta_description %}{{ site_settings.seo_description }}{% endblock %}">
+    {% block robots %}{% endblock %}
     <link rel="canonical" href="{{ canonical_url|default('https://mayurprabhune.in' ~ request.path, true) }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ site_settings.site_name }}">
-    <meta property="og:title" content="{{ seo_title }} | {{ site_settings.site_name }}">
+    <meta property="og:title" content="{{ full_title }}">
     <meta property="og:description" content="{{ seo_description }}">
     <meta property="og:url" content="{{ canonical_url|default('https://mayurprabhune.in' ~ request.path, true) }}">
-    <meta property="og:image" content="{{ url_for('static', filename='images/social-preview.svg', _external=True) }}">
+    <meta property="og:image" content="{{ url_for('static', filename='images/social-preview.svg', _external=True, _scheme='https') }}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ seo_title }} | {{ site_settings.site_name }}">
+    <meta name="twitter:title" content="{{ full_title }}">
     <meta name="twitter:description" content="{{ seo_description }}">
-    <meta name="twitter:image" content="{{ url_for('static', filename='images/social-preview.svg', _external=True) }}">
+    <meta name="twitter:image" content="{{ url_for('static', filename='images/social-preview.svg', _external=True, _scheme='https') }}">
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
     <link rel="preload" href="{{ url_for('static', filename='css/experience.css') }}" as="style">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/experience.css') }}">
@@ -29,13 +31,13 @@
       "@type": "Person",
       "@id": "https://mayurprabhune.in/#person",
       "name": site_settings.site_name,
-      "jobTitle": "AI, Learning and Sales Enablement Professional",
+      "jobTitle": "AI Trainer and Premium Product Sales Trainer",
       "description": site_settings.seo_description,
       "url": "https://mayurprabhune.in/",
       "email": "info@mayurprabhune.in",
       "telephone": "+91-7620065818",
       "address": {"@type": "PostalAddress", "addressLocality": "Pune", "addressRegion": "Maharashtra", "addressCountry": "IN"},
-      "knowsAbout": ["Artificial intelligence", "Generative AI", "Workforce learning", "Sales enablement", "Retail learning"],
+      "knowsAbout": ["AI training", "Generative AI", "Workforce learning", "Premium product sales training", "Customer discovery", "Sales enablement", "Retail learning"],
       "sameAs": ["https://www.linkedin.com/in/mayur-prabhune", "https://www.instagram.com/aiwali_duniya/"]
     }|tojson }}
     </script>{% endblock %}
@@ -84,6 +86,20 @@
     <main id="main-content" class="site-main">
         {% block content %}{% endblock %}
     </main>
+
+    {% if site_linkedin_highlight %}
+    {% set linkedin_highlight = site_linkedin_highlight[0] %}
+    <section class="site-linkedin-highlight" aria-labelledby="site-linkedin-highlight-title">
+        <div class="container site-linkedin-highlight__inner">
+            <div class="site-linkedin-highlight__copy">
+                <span class="eyebrow">Latest LinkedIn insight</span>
+                <h2 id="site-linkedin-highlight-title">{{ linkedin_highlight.title|truncate(110, true, '…') }}</h2>
+                {% if linkedin_highlight.excerpt %}<p>{{ linkedin_highlight.excerpt|truncate(220, true, '…') }}</p>{% endif %}
+            </div>
+            <a class="button button--secondary" href="{{ linkedin_highlight.permalink }}" target="_blank" rel="noopener noreferrer">Read on LinkedIn <span aria-hidden="true">↗</span></a>
+        </div>
+    </section>
+    {% endif %}
 
     <footer class="site-footer">
         <div class="site-footer__inner">

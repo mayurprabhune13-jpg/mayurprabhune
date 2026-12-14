@@ -3,6 +3,33 @@
 {% block title %}{{ post.title }}{% endblock %}
 {% block meta_description %}{{ post.excerpt|default(post.content|striptags, true)|truncate(155, true, '…') }}{% endblock %}
 
+{% block structured_data %}
+{% set article_schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://mayurprabhune.in/#person",
+      "name": site_settings.site_name,
+      "url": "https://mayurprabhune.in/",
+      "sameAs": ["https://www.linkedin.com/in/mayur-prabhune", "https://www.instagram.com/aiwali_duniya/"]
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": post.title,
+      "description": post.excerpt|default(post.content|striptags, true)|truncate(300, true, "…"),
+      "mainEntityOfPage": {"@type": "WebPage", "@id": request.base_url},
+      "author": {"@id": "https://mayurprabhune.in/#person"},
+      "publisher": {"@id": "https://mayurprabhune.in/#person"}
+    }
+  ]
+} %}
+{% if post.published_at %}{% set _ = article_schema["@graph"][1].update({"datePublished": post.published_at.isoformat()}) %}{% endif %}
+{% if post.updated_at %}{% set _ = article_schema["@graph"][1].update({"dateModified": post.updated_at.isoformat()}) %}{% endif %}
+{% if post.image_url %}{% set _ = article_schema["@graph"][1].update({"image": post.image_url|media_url}) %}{% endif %}
+<script type="application/ld+json">{{ article_schema|tojson }}</script>
+{% endblock %}
+
 {% block content %}
 <article class="experience-page">
     <header class="case-study-hero">
